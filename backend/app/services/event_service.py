@@ -5,9 +5,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db_types import utc_now
-from app.errors import ConflictError
+from app.errors import ConflictError, NotFoundError
 from app.models.event import Event
-from app.schemas.event import EventCreate, EventSearchParams
+from app.schemas.event import EventCreate, EventSearchParams, EventUpdate
 
 
 class EventCodeTakenError(ConflictError):
@@ -15,20 +15,61 @@ class EventCodeTakenError(ConflictError):
         super().__init__(f"Event code '{event_code}' already exists")
 
 
-def create_event(db: Session, data: EventCreate) -> Event:
-    if db.scalar(select(Event.id).where(Event.event_code == data.event_code)) is not None:
-        raise EventCodeTakenError(data.event_code)
+class EventNotFoundError(NotFoundError):
+    def __init__(self):
+        super().__init__("Event not found")
 
-    event = Event(**data.model_dump())
-    db.add(event)
+
+def get_event(db: Session, event_id: int) -> Event:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise EventNotFoundError()
+    return event
+
+
+def _ensure_code_is_free(db: Session, event_code: str, *, exclude_id: int | None = None) -> None:
+    statement = select(Event.id).where(Event.event_code == event_code)
+    if exclude_id is not None:
+        statement = statement.where(Event.id != exclude_id)
+    if db.scalar(statement) is not None:
+        raise EventCodeTakenError(event_code)
+
+
+def _commit_or_code_conflict(db: Session, event_code: str) -> None:
     try:
         db.commit()
     except IntegrityError as exc:
-        # Concurrent create with the same code: the unique index decides.
+        # A concurrent write took the code after our pre-check: the unique
+        # index decides, and rollback discards our pending changes.
         db.rollback()
-        raise EventCodeTakenError(data.event_code) from exc
+        raise EventCodeTakenError(event_code) from exc
+
+
+def create_event(db: Session, data: EventCreate) -> Event:
+    _ensure_code_is_free(db, data.event_code)
+    event = Event(**data.model_dump())
+    db.add(event)
+    _commit_or_code_conflict(db, data.event_code)
     db.refresh(event)
     return event
+
+
+def update_event(db: Session, event_id: int, data: EventUpdate) -> Event:
+    event = get_event(db, event_id)
+    changes = data.model_dump(exclude_unset=True)
+    if "event_code" in changes:
+        _ensure_code_is_free(db, changes["event_code"], exclude_id=event.id)
+    for field, value in changes.items():
+        setattr(event, field, value)
+    _commit_or_code_conflict(db, event.event_code)
+    db.refresh(event)
+    return event
+
+
+def delete_event(db: Session, event_id: int) -> None:
+    event = get_event(db, event_id)
+    db.delete(event)
+    db.commit()
 
 
 def list_upcoming_events(db: Session) -> list[Event]:

@@ -21,16 +21,14 @@ EVENT_CODE_PATTERN = re.compile(r"^[A-Z0-9-]{3,20}$")
 Money = Annotated[Decimal, PlainSerializer(lambda value: float(value), return_type=float)]
 
 
-class EventCreate(BaseModel):
-    event_code: str
-    name: str
-    venue: str
-    category: EventCategory
-    date_time: datetime
-    price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
-    seats_available: int = Field(ge=0)
+class _EventFieldRules(BaseModel):
+    """Validation shared by create and update, so both normalise identically.
 
-    @field_validator("event_code")
+    Validators only run on fields that are present, which is what lets the
+    update schema reuse them for a partial payload.
+    """
+
+    @field_validator("event_code", check_fields=False)
     @classmethod
     def normalise_event_code(cls, value: str) -> str:
         value = value.strip().upper()
@@ -38,7 +36,7 @@ class EventCreate(BaseModel):
             raise ValueError("Event code must be 3-20 letters, digits or hyphens")
         return value
 
-    @field_validator("name", "venue")
+    @field_validator("name", "venue", check_fields=False)
     @classmethod
     def must_not_be_blank(cls, value: str, info) -> str:
         value = value.strip()
@@ -46,7 +44,7 @@ class EventCreate(BaseModel):
             raise ValueError(f"{info.field_name.capitalize()} must not be blank")
         return value
 
-    @field_validator("date_time")
+    @field_validator("date_time", check_fields=False)
     @classmethod
     def must_be_future_utc(cls, value: datetime) -> datetime:
         # A naive time is ambiguous (whose local time?), so refuse to guess.
@@ -56,6 +54,47 @@ class EventCreate(BaseModel):
         if value <= datetime.now(timezone.utc):
             raise ValueError("Event date_time must be in the future")
         return value
+
+
+class EventCreate(_EventFieldRules):
+    event_code: str
+    name: str
+    venue: str
+    category: EventCategory
+    date_time: datetime
+    price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    seats_available: int = Field(ge=0)
+
+
+class EventUpdate(_EventFieldRules):
+    """Partial update: omitted fields keep their current value."""
+
+    event_code: str | None = None
+    name: str | None = None
+    venue: str | None = None
+    category: EventCategory | None = None
+    date_time: datetime | None = None
+    price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+
+    @model_validator(mode="before")
+    @classmethod
+    def check_payload_shape(cls, data):
+        if not isinstance(data, dict):
+            return data
+        if "seats_available" in data:
+            # Seats move only via bookings and add-seats; letting an edit form
+            # write them would overwrite seats sold since the form was opened.
+            raise ValueError(
+                "seats_available can't be changed here; use POST /api/events/{id}/add-seats"
+            )
+        # "None" can't mean "leave unchanged" (that's what omitting is for) and
+        # every column is NOT NULL, so an explicit null is always a mistake.
+        null_fields = sorted(key for key, value in data.items() if value is None)
+        if null_fields:
+            raise ValueError(f"{', '.join(null_fields)} must not be null")
+        if not data:
+            raise ValueError("Provide at least one field to update")
+        return data
 
 
 class EventPublic(BaseModel):
