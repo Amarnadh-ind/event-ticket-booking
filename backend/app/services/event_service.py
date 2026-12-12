@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.db_types import utc_now
 from app.errors import ConflictError
 from app.models.event import Event
 from app.schemas.event import EventCreate
@@ -26,3 +27,9 @@ def create_event(db: Session, data: EventCreate) -> Event:
         raise EventCodeTakenError(data.event_code) from exc
     db.refresh(event)
     return event
+
+
+def list_upcoming_events(db: Session) -> list[Event]:
+    # "Upcoming" means not yet started: an event at exactly now has begun.
+    statement = select(Event).where(Event.date_time > utc_now()).order_by(Event.date_time, Event.id)
+    return list(db.scalars(statement))
