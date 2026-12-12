@@ -42,7 +42,10 @@ def _describe_validation_error(error: dict) -> str:
     # pydantic prefixes it, so strip that and use the sentence as-is.
     if error.get("type") == "value_error":
         return message.removeprefix("Value error, ")
-    field = ".".join(str(part) for part in error.get("loc", ()) if part != "body")
+    # Drop the request-part prefix ("body", "query", ...) so the client sees the
+    # field name it actually sent, e.g. "minPrice" rather than "query.minPrice".
+    location = error.get("loc", ())[1:]
+    field = ".".join(str(part) for part in location)
     return f"{field}: {message}" if field else message
 
 

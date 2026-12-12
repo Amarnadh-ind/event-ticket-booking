@@ -1,9 +1,16 @@
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    field_validator,
+    model_validator,
+)
 
 from app.models.event import EventCategory
 
@@ -63,3 +70,34 @@ class EventPublic(BaseModel):
     price: Money
     seats_available: int
     created_at: datetime
+
+
+class EventSearchParams(BaseModel):
+    """Query-string filters for GET /api/events/search; every field is optional."""
+
+    # camelCase aliases match the public API contract; Python stays snake_case.
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+
+    name: str | None = None
+    venue: str | None = None
+    category: EventCategory | None = None
+    start_date: date | None = Field(default=None, alias="startDate")
+    end_date: date | None = Field(default=None, alias="endDate")
+    min_price: Decimal | None = Field(default=None, alias="minPrice", ge=0)
+    max_price: Decimal | None = Field(default=None, alias="maxPrice", ge=0)
+
+    @field_validator("name", "venue")
+    @classmethod
+    def blank_means_no_filter(cls, value: str | None) -> str | None:
+        # An empty search box should not filter anything out.
+        if value is None:
+            return None
+        return value.strip() or None
+
+    @model_validator(mode="after")
+    def ranges_must_be_ordered(self) -> "EventSearchParams":
+        if self.min_price is not None and self.max_price is not None and self.min_price > self.max_price:
+            raise ValueError("minPrice must not be greater than maxPrice")
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValueError("startDate must not be after endDate")
+        return self

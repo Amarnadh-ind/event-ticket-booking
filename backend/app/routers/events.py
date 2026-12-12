@@ -1,8 +1,10 @@
-from fastapi import APIRouter, status
+from typing import Annotated
+
+from fastapi import APIRouter, Query, status
 
 from app.auth import AdminUser, CurrentUser
 from app.dependencies import DbSession
-from app.schemas.event import EventCreate, EventPublic
+from app.schemas.event import EventCreate, EventPublic, EventSearchParams
 from app.services import event_service
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -16,3 +18,10 @@ def create_event(payload: EventCreate, db: DbSession, _admin: AdminUser) -> Even
 @router.get("", response_model=list[EventPublic])
 def list_events(db: DbSession, _user: CurrentUser) -> list[EventPublic]:
     return event_service.list_upcoming_events(db)
+
+
+@router.get("/search", response_model=list[EventPublic])
+def search_events(
+    filters: Annotated[EventSearchParams, Query()], db: DbSession, _user: CurrentUser
+) -> list[EventPublic]:
+    return event_service.search_upcoming_events(db, filters)
