@@ -1,0 +1,36 @@
+from datetime import datetime
+from decimal import Decimal
+from enum import StrEnum
+
+from sqlalchemy import CheckConstraint, Enum, ForeignKey, Integer, Numeric
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database import Base
+from app.db_types import UTCDateTime, utc_now
+from app.models.event import Event
+
+
+class BookingStatus(StrEnum):
+    CONFIRMED = "confirmed"
+    CANCELLED = "cancelled"
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    __table_args__ = (CheckConstraint("tickets >= 1", name="ck_bookings_tickets_positive"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), nullable=False, index=True)
+    tickets: Mapped[int] = mapped_column(Integer, nullable=False)
+    # A snapshot, not a derived value: later price edits must not rewrite
+    # what the customer actually paid.
+    total_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    booked_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)
+    status: Mapped[BookingStatus] = mapped_column(
+        Enum(BookingStatus, native_enum=False, values_callable=lambda s: [m.value for m in s]),
+        nullable=False,
+        default=BookingStatus.CONFIRMED,
+    )
+
+    event: Mapped[Event] = relationship(lazy="joined")
