@@ -20,6 +20,10 @@ class AppError(Exception):
         self.message = message
 
 
+class UnauthorizedError(AppError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+
+
 class ConflictError(AppError):
     status_code = status.HTTP_409_CONFLICT
 

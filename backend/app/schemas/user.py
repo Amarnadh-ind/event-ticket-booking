@@ -52,3 +52,21 @@ class UserPublic(BaseModel):
     email: str
     role: UserRole
     created_at: datetime
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+    @field_validator("email")
+    @classmethod
+    def normalise_email(cls, value: str) -> str:
+        # No format validation here: a malformed email simply won't match a user,
+        # and a distinct error would leak more than "invalid credentials".
+        return value.strip().lower()
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserPublic

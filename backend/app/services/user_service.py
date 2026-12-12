@@ -2,15 +2,20 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.errors import ConflictError
+from app.errors import ConflictError, UnauthorizedError
 from app.models.user import User, UserRole
 from app.schemas.user import UserCreate
-from app.security import hash_password
+from app.security import hash_password, verify_password
 
 
 class EmailAlreadyRegisteredError(ConflictError):
     def __init__(self):
         super().__init__("Email is already registered")
+
+
+class InvalidCredentialsError(UnauthorizedError):
+    def __init__(self):
+        super().__init__("Invalid email or password")
 
 
 def register_user(db: Session, data: UserCreate) -> User:
@@ -32,4 +37,11 @@ def register_user(db: Session, data: UserCreate) -> User:
         db.rollback()
         raise EmailAlreadyRegisteredError() from exc
     db.refresh(user)
+    return user
+
+
+def authenticate_user(db: Session, email: str, password: str) -> User:
+    user = db.scalar(select(User).where(User.email == email))
+    if not verify_password(password, user.password_hash if user else None):
+        raise InvalidCredentialsError()
     return user
