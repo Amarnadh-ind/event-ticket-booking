@@ -1,11 +1,12 @@
 from datetime import datetime, time, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db_types import utc_now
 from app.errors import ConflictError, NotFoundError
+from app.models.booking import Booking, BookingStatus
 from app.models.event import Event
 from app.schemas.event import EventCreate, EventSearchParams, EventUpdate
 
@@ -66,10 +67,35 @@ def update_event(db: Session, event_id: int, data: EventUpdate) -> Event:
     return event
 
 
+class EventHasConfirmedBookingsError(ConflictError):
+    def __init__(self):
+        super().__init__(
+            "Event has confirmed bookings; they must be cancelled before it can be deleted"
+        )
+
+
 def delete_event(db: Session, event_id: int) -> None:
     event = get_event(db, event_id)
+    has_confirmed = db.scalar(
+        select(
+            exists().where(Booking.event_id == event.id, Booking.status == BookingStatus.CONFIRMED)
+        )
+    )
+    if has_confirmed:
+        # A confirmed booking is a paid customer record; deleting the event
+        # would orphan or destroy it.
+        raise EventHasConfirmedBookingsError()
+
+    # Cancelled bookings hold no money and would only dangle, so they go too.
+    db.execute(delete(Booking).where(Booking.event_id == event.id))
     db.delete(event)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        # A booking landed between our check and the delete; the foreign key
+        # stopped it, so report the same conflict instead of a 500.
+        db.rollback()
+        raise EventHasConfirmedBookingsError() from exc
 
 
 def list_upcoming_events(db: Session) -> list[Event]:
