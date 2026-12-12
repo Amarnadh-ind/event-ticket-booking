@@ -1,0 +1,4 @@
+# Used only by the hosted deployment (Render + Neon Postgres).
+# Local development and grading use SQLite and need just requirements.txt.
+-r requirements.txt
+psycopg2-binary==2.9.13
