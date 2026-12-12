@@ -1,0 +1,54 @@
+from datetime import datetime
+
+from email_validator import EmailNotValidError, validate_email
+from pydantic import BaseModel, ConfigDict, field_validator
+
+from app.models.user import UserRole
+
+MIN_PASSWORD_LENGTH = 8
+
+
+class UserCreate(BaseModel):
+    # Unknown fields such as "role" are dropped: nobody can self-register as admin.
+    model_config = ConfigDict(extra="ignore")
+
+    name: str
+    email: str
+    password: str
+
+    @field_validator("name")
+    @classmethod
+    def name_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Name must not be blank")
+        return value
+
+    @field_validator("email")
+    @classmethod
+    def email_must_be_valid(cls, value: str) -> str:
+        try:
+            # Deliverability (DNS) checks would make registration depend on the network.
+            validate_email(value.strip(), check_deliverability=False)
+        except EmailNotValidError as exc:
+            raise ValueError("Invalid email address") from exc
+        return value.strip().lower()
+
+    @field_validator("password")
+    @classmethod
+    def password_must_be_long_enough(cls, value: str) -> str:
+        if len(value) < MIN_PASSWORD_LENGTH:
+            raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+        return value
+
+
+class UserPublic(BaseModel):
+    """The only shape in which a user ever leaves the API (no password hash)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    email: str
+    role: UserRole
+    created_at: datetime
