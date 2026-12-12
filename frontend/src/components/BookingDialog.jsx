@@ -15,14 +15,19 @@ export default function BookingDialog({ event, onConfirm, onClose }) {
   const validationError = validateTicketCount(quantity, event.seats_available)
   const count = validationError ? null : Number(quantity)
 
+  // Latest onClose via a ref so the effect runs once: re-running it on every
+  // parent render would steal focus back to the input mid-interaction.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
   useEffect(() => {
     inputRef.current?.focus()
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') onCloseRef.current()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [])
 
   function changeQuantity(next) {
     setServerError(null)

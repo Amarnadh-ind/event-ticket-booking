@@ -19,7 +19,7 @@ export default function EventCard({ event, now = new Date(), onBook }) {
   const tint = COVER_TINTS[event.category] ?? COVER_TINTS.other
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-white transition duration-250 ease-smooth hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(0,0,0,0.08)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white transition duration-250 ease-smooth hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(0,0,0,0.08)]">
       <div className={`relative flex h-36 items-end justify-between p-5 ${tint}`}>
         <div className="leading-none">
           <div className="text-5xl font-semibold tracking-tight">{day}</div>
