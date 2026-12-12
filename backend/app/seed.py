@@ -6,7 +6,7 @@ Run `python -m app.seed` to seed without starting the server.
 """
 
 import logging
-from enum import StrEnum
+import enum
 
 from pydantic import ValidationError
 from sqlalchemy import exists, select
@@ -22,7 +22,8 @@ logger = logging.getLogger(__name__)
 _ENV_NAMES = {"name": "ADMIN_NAME", "email": "ADMIN_EMAIL", "password": "ADMIN_PASSWORD"}
 
 
-class SeedOutcome(StrEnum):
+# (str, enum.Enum) rather than StrEnum, which only exists on Python 3.11+.
+class SeedOutcome(str, enum.Enum):
     CREATED = "created"
     ADMIN_EXISTS = "admin_exists"
     NOT_CONFIGURED = "not_configured"

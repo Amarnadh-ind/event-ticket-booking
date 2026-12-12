@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from enum import StrEnum
+import enum
 
 from sqlalchemy import CheckConstraint, Enum, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -9,7 +9,8 @@ from app.database import Base
 from app.db_types import UTCDateTime, utc_now
 
 
-class EventCategory(StrEnum):
+# (str, enum.Enum) rather than StrEnum, which only exists on Python 3.11+.
+class EventCategory(str, enum.Enum):
     CONCERT = "concert"
     CONFERENCE = "conference"
     SPORTS = "sports"

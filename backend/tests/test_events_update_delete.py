@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from tests.factories import insert_event
+from tests.isotime import parse_iso
 
 
 def event_url(event_id) -> str:
@@ -56,8 +57,8 @@ def test_update_applies_the_same_normalisation_as_create(client, admin_headers, 
     ).json()
 
     assert body["event_code"] == "ROCK-2028"
-    assert datetime.fromisoformat(body["date_time"]).utcoffset() == timedelta(0)
-    assert datetime.fromisoformat(body["date_time"]) == local
+    assert parse_iso(body["date_time"]).utcoffset() == timedelta(0)
+    assert parse_iso(body["date_time"]) == local
 
 
 def test_update_to_another_events_code_is_409(app, client, admin_headers, event_id):

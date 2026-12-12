@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from enum import StrEnum
+import enum
 
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, Integer, Numeric
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -10,7 +10,8 @@ from app.db_types import UTCDateTime, utc_now
 from app.models.event import Event
 
 
-class BookingStatus(StrEnum):
+# (str, enum.Enum) rather than StrEnum, which only exists on Python 3.11+.
+class BookingStatus(str, enum.Enum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
 

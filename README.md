@@ -66,7 +66,7 @@ cancel them. Admins create, edit, delete and restock events.
 
 ### Prerequisites
 
-- Python **3.11+** (developed on 3.13)
+- Python **3.10+** (developed on 3.13; CI runs 3.10 and 3.13)
 - Node.js **20+** (developed on 22) and npm
 
 ### 1. Backend (http://localhost:8000)

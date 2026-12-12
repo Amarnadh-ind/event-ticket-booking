@@ -7,6 +7,7 @@ import pytest
 from jose import jwt
 
 from tests.factories import insert_event
+from tests.isotime import parse_iso
 
 
 def book_url(event_id) -> str:
@@ -49,7 +50,7 @@ def test_booking_returns_201_with_the_full_booking_record(client, user_headers, 
     assert body["tickets"] == 2
     assert body["total_price"] == 3001.00
     assert body["status"] == "confirmed"
-    booked_at = datetime.fromisoformat(body["booked_at"])
+    booked_at = parse_iso(body["booked_at"])
     assert booked_at.utcoffset() == timedelta(0)
     assert abs(datetime.now(timezone.utc) - booked_at) < timedelta(minutes=1)
 

@@ -1,6 +1,8 @@
 """POST /api/auth/register"""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
+
+from tests.isotime import parse_iso
 
 REGISTER_URL = "/api/auth/register"
 
@@ -34,7 +36,7 @@ def test_register_never_exposes_the_password(client):
 def test_register_reports_created_at_as_utc_iso_8601(client):
     created_at = client.post(REGISTER_URL, json=valid_payload()).json()["created_at"]
 
-    parsed = datetime.fromisoformat(created_at)
+    parsed = parse_iso(created_at)
     assert parsed.utcoffset() == timedelta(0)
 
 

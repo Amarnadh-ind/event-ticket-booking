@@ -6,6 +6,7 @@ import pytest
 from jose import jwt
 
 from tests.conftest import auth_header
+from tests.isotime import parse_iso
 
 EVENTS_URL = "/api/events"
 
@@ -45,8 +46,8 @@ def test_admin_creates_event_and_gets_201_with_full_record(client, admin_headers
     assert body["category"] == "concert"
     assert body["price"] == 1500.50
     assert body["seats_available"] == 200
-    assert datetime.fromisoformat(body["date_time"]) == datetime.fromisoformat(payload["date_time"])
-    assert datetime.fromisoformat(body["created_at"]).utcoffset() == timedelta(0)
+    assert parse_iso(body["date_time"]) == parse_iso(payload["date_time"])
+    assert parse_iso(body["created_at"]).utcoffset() == timedelta(0)
 
 
 def test_event_date_time_is_converted_to_utc(client, admin_headers):
@@ -57,7 +58,7 @@ def test_event_date_time_is_converted_to_utc(client, admin_headers):
         EVENTS_URL, json=event_payload(date_time=local.isoformat()), headers=admin_headers
     ).json()
 
-    returned = datetime.fromisoformat(body["date_time"])
+    returned = parse_iso(body["date_time"])
     assert returned.utcoffset() == timedelta(0)
     assert returned == local
 

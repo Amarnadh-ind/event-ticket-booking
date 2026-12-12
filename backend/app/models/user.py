@@ -1,5 +1,5 @@
 from datetime import datetime
-from enum import StrEnum
+import enum
 
 from sqlalchemy import Enum, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -8,7 +8,8 @@ from app.database import Base
 from app.db_types import UTCDateTime, utc_now
 
 
-class UserRole(StrEnum):
+# (str, enum.Enum) rather than StrEnum, which only exists on Python 3.11+.
+class UserRole(str, enum.Enum):
     USER = "user"
     ADMIN = "admin"
 
