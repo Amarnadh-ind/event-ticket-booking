@@ -16,6 +16,7 @@ from pydantic import (
 from app.models.event import EventCategory
 
 EVENT_CODE_PATTERN = re.compile(r"^[A-Z0-9-]{3,20}$")
+MAX_TEXT_LENGTH = 200  # matches the String(200) columns on Event
 
 # Money is Decimal internally but sent as a JSON number, which is what the
 # frontend expects; two decimal places keeps the float round-trip exact enough.
@@ -41,8 +42,11 @@ class _EventFieldRules(BaseModel):
     @classmethod
     def must_not_be_blank(cls, value: str, info) -> str:
         value = value.strip()
+        label = info.field_name.capitalize()
         if not value:
-            raise ValueError(f"{info.field_name.capitalize()} must not be blank")
+            raise ValueError(f"{label} must not be blank")
+        if len(value) > MAX_TEXT_LENGTH:
+            raise ValueError(f"{label} must be at most {MAX_TEXT_LENGTH} characters")
         return value
 
     @field_validator("date_time", check_fields=False)

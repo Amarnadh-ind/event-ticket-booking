@@ -6,6 +6,10 @@ from pydantic import BaseModel, ConfigDict, field_validator
 from app.models.user import UserRole
 
 MIN_PASSWORD_LENGTH = 8
+MAX_NAME_LENGTH = 100
+# bcrypt only reads the first 72 bytes; anything longer would be silently
+# truncated, so two passwords sharing a 72-byte prefix would both match.
+MAX_PASSWORD_BYTES = 72
 
 
 class UserCreate(BaseModel):
@@ -22,6 +26,8 @@ class UserCreate(BaseModel):
         value = value.strip()
         if not value:
             raise ValueError("Name must not be blank")
+        if len(value) > MAX_NAME_LENGTH:
+            raise ValueError(f"Name must be at most {MAX_NAME_LENGTH} characters")
         return value
 
     @field_validator("email")
@@ -39,6 +45,8 @@ class UserCreate(BaseModel):
     def password_must_be_long_enough(cls, value: str) -> str:
         if len(value) < MIN_PASSWORD_LENGTH:
             raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+        if len(value.encode("utf-8")) > MAX_PASSWORD_BYTES:
+            raise ValueError(f"Password must be at most {MAX_PASSWORD_BYTES} bytes")
         return value
 
 
