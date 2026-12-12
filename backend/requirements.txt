@@ -1,8 +1,10 @@
-fastapi==0.168.0
-uvicorn[standard]==0.56.0
-SQLAlchemy==2.1.10
+# Pinned to the newest releases that still support Python 3.10, so the
+# app runs on 3.10 through 3.13 (several later releases require 3.11+).
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+SQLAlchemy==2.0.59
 pydantic[email]==2.14.4
-pydantic-settings==2.16.4
+pydantic-settings==2.15.0
 python-jose[cryptography]==3.5.0
 passlib[bcrypt]==1.9.6
 # passlib 1.7+/1.9 still probes bcrypt internals that changed after 4.0.x
