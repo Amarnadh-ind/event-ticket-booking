@@ -6,7 +6,7 @@ cancel them. Admins create, edit, delete and restock events.
 
 | | |
 |---|---|
-| **Backend** | Python 3.13, FastAPI, SQLAlchemy 2, SQLite (file-based), JWT (python-jose), bcrypt (passlib) |
+| **Backend** | Python 3.10+, FastAPI, SQLAlchemy 2, SQLite (file-based), JWT (python-jose), bcrypt (passlib) |
 | **Frontend** | React 19, Vite, Tailwind CSS v4, React Router, Axios, Framer Motion |
 | **Tests** | pytest + coverage (166 tests, 97%), Vitest + React Testing Library (69 tests) |
 
@@ -19,12 +19,13 @@ cancel them. Admins create, edit, delete and restock events.
 3. [Running the tests](#running-the-tests)
 4. [Test coverage report](#test-coverage-report)
 5. [Proving it can't oversell](#proving-it-cant-oversell)
-6. [API reference](#api-reference)
-7. [Design decisions](#design-decisions)
-8. [Project structure](#project-structure)
-9. [Screenshots](#screenshots)
-10. [How it was built: TDD in the commit history](#how-it-was-built-tdd-in-the-commit-history)
-11. [My AI Usage](#my-ai-usage)
+6. [Deployment](#deployment)
+7. [API reference](#api-reference)
+8. [Design decisions](#design-decisions)
+9. [Project structure](#project-structure)
+10. [Screenshots](#screenshots)
+11. [How it was built: TDD in the commit history](#how-it-was-built-tdd-in-the-commit-history)
+12. [My AI Usage](#my-ai-usage)
 
 ---
 
@@ -155,6 +156,15 @@ tests are isolated and run against the same kind of engine as development.
 Tests use bcrypt cost 4 (production uses 12). That one setting took the suite
 from about 30 s to about 4 s.
 
+The hosted demo runs on Postgres, so CI also runs the whole backend suite
+against a Postgres 16 service. To do the same locally, point the suite at an
+empty throwaway database (each test drops its tables afterwards):
+
+```bash
+pip install -r requirements-deploy.txt
+TEST_DATABASE_URL=postgresql://user:pass@localhost:5432/tickets_test pytest
+```
+
 ---
 
 ## Test coverage report
@@ -223,6 +233,29 @@ for i in $(seq 1 30); do pytest -q tests/test_concurrency.py | tail -1; done
 
 These tests were written *after* the atomic UPDATEs. In the history they are
 labelled as a regression test, not a RED step, because that is what they are.
+
+---
+
+## Deployment
+
+<!-- TODO(Sai): replace with the real URLs once deployed. -->
+Live demo: **frontend** https://YOUR-APP.vercel.app, **API docs**
+https://YOUR-API.onrender.com/docs
+
+| Part | Host (free tier) | Config in this repo |
+|---|---|---|
+| API | Render web service | [`render.yaml`](render.yaml), [`backend/requirements-deploy.txt`](backend/requirements-deploy.txt) |
+| Database | Neon serverless Postgres | `DATABASE_URL` set in Render |
+| Frontend | Vercel (root directory `frontend`) | [`frontend/vercel.json`](frontend/vercel.json), `VITE_API_URL` set in Vercel |
+
+Only the deployment uses Postgres. Local setup and grading stay on SQLite with
+no extra installs: the Postgres driver lives in `requirements-deploy.txt`, and
+the app reads the database from `DATABASE_URL`. Tables are created and the admin
+is seeded on startup, exactly as they are locally.
+
+Free tiers sleep. The Render service spins down after about 15 minutes idle,
+so the first request after a quiet spell can take up to a minute. Neon also
+suspends its compute after 5 minutes idle and wakes it on the next query.
 
 ---
 

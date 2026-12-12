@@ -1,0 +1,26 @@
+# Render Blueprint for the API. The frontend is deployed separately (Vercel),
+# and the database is an external Neon Postgres instance.
+services:
+  - type: web
+    name: stagedoor-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements-deploy.txt
+    startCommand: uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.18
+      - key: DATABASE_URL
+        sync: false # Neon connection string, entered in the Render dashboard
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false # the Vercel URL, e.g. https://stagedoor.vercel.app
