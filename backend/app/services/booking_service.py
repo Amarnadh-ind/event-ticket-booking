@@ -1,4 +1,4 @@
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.db_types import utc_now
@@ -58,3 +58,14 @@ def _ensure_bookable(event: Event, tickets: int) -> None:
         raise BookingRejectedError("Event is sold out")
     if tickets > event.seats_available:
         raise BookingRejectedError(f"Only {event.seats_available} seats available")
+
+
+def list_bookings_for_user(db: Session, user: User) -> list[Booking]:
+    # Full history, cancelled and past included; id breaks booked_at ties so
+    # two bookings in the same instant still come back newest first.
+    statement = (
+        select(Booking)
+        .where(Booking.user_id == user.id)
+        .order_by(Booking.booked_at.desc(), Booking.id.desc())
+    )
+    return list(db.scalars(statement))

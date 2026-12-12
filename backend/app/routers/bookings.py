@@ -17,3 +17,8 @@ def book_event(
     event_id: int, payload: BookingCreate, db: DbSession, user: CurrentUser
 ) -> BookingPublic:
     return booking_service.book_tickets(db, user, event_id, payload.tickets)
+
+
+@router.get("/api/bookings/me", response_model=list[BookingPublic])
+def my_bookings(db: DbSession, user: CurrentUser) -> list[BookingPublic]:
+    return booking_service.list_bookings_for_user(db, user)
