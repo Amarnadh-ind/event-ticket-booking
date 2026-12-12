@@ -1,0 +1,13 @@
+from fastapi import APIRouter, status
+
+from app.auth import AdminUser
+from app.dependencies import DbSession
+from app.schemas.event import EventCreate, EventPublic
+from app.services import event_service
+
+router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+@router.post("", response_model=EventPublic, status_code=status.HTTP_201_CREATED)
+def create_event(payload: EventCreate, db: DbSession, _admin: AdminUser) -> EventPublic:
+    return event_service.create_event(db, payload)

@@ -24,6 +24,10 @@ class UnauthorizedError(AppError):
     status_code = status.HTTP_401_UNAUTHORIZED
 
 
+class ForbiddenError(AppError):
+    status_code = status.HTTP_403_FORBIDDEN
+
+
 class ConflictError(AppError):
     status_code = status.HTTP_409_CONFLICT
 
@@ -45,7 +49,9 @@ def _describe_validation_error(error: dict) -> str:
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def handle_app_error(_request: Request, exc: AppError):
-        return _error_response(exc.status_code, exc.message)
+        # RFC 6750: a 401 on a bearer-protected resource advertises the scheme.
+        headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+        return _error_response(exc.status_code, exc.message, headers)
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_error(_request: Request, exc: StarletteHTTPException):
