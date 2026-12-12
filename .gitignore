@@ -1,0 +1,29 @@
+# Secrets: real values live only in .env, never in git (see backend/.env.example)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Local SQLite databases
+*.db
+*.sqlite3
+
+# Node / Vite
+node_modules/
+dist/
+*.local
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

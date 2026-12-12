@@ -1,0 +1,9 @@
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+SQLAlchemy==2.1.10
+pydantic[email]==2.14.4
+pydantic-settings==2.16.4
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.9.6
+# passlib 1.7+/1.9 still probes bcrypt internals that changed after 4.0.x
+bcrypt==4.0.1
