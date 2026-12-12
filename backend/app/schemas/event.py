@@ -8,6 +8,7 @@ from pydantic import (
     ConfigDict,
     Field,
     PlainSerializer,
+    StrictInt,
     field_validator,
     model_validator,
 )
@@ -95,6 +96,11 @@ class EventUpdate(_EventFieldRules):
         if not data:
             raise ValueError("Provide at least one field to update")
         return data
+
+
+class AddSeatsRequest(BaseModel):
+    # Strict for the same reason as ticket counts: never coerce "10" or true.
+    seats: Annotated[StrictInt, Field(ge=1)]
 
 
 class EventPublic(BaseModel):

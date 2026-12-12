@@ -4,7 +4,13 @@ from fastapi import APIRouter, Query, Response, status
 
 from app.auth import AdminUser, CurrentUser
 from app.dependencies import DbSession
-from app.schemas.event import EventCreate, EventPublic, EventSearchParams, EventUpdate
+from app.schemas.event import (
+    AddSeatsRequest,
+    EventCreate,
+    EventPublic,
+    EventSearchParams,
+    EventUpdate,
+)
 from app.services import event_service
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -39,3 +45,10 @@ def update_event(
 def delete_event(event_id: int, db: DbSession, _admin: AdminUser) -> Response:
     event_service.delete_event(db, event_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventPublic)
+def add_seats(
+    event_id: int, payload: AddSeatsRequest, db: DbSession, _admin: AdminUser
+) -> EventPublic:
+    return event_service.add_seats(db, event_id, payload.seats)

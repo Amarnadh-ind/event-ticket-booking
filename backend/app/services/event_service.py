@@ -1,11 +1,11 @@
 from datetime import datetime, time, timedelta, timezone
 
-from sqlalchemy import delete, exists, select
+from sqlalchemy import delete, exists, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db_types import utc_now
-from app.errors import ConflictError, NotFoundError
+from app.errors import AppError, ConflictError, NotFoundError
 from app.models.booking import Booking, BookingStatus
 from app.models.event import Event
 from app.schemas.event import EventCreate, EventSearchParams, EventUpdate
@@ -96,6 +96,24 @@ def delete_event(db: Session, event_id: int) -> None:
         # stopped it, so report the same conflict instead of a 500.
         db.rollback()
         raise EventHasConfirmedBookingsError() from exc
+
+
+def add_seats(db: Session, event_id: int, seats: int) -> Event:
+    event = get_event(db, event_id)
+    if event.date_time <= utc_now():
+        raise AppError("Event has already started")
+
+    # Increment in SQL, not in Python: a read-modify-write here could
+    # overwrite a booking's decrement that commits in between.
+    db.execute(
+        update(Event)
+        .where(Event.id == event.id)
+        .values(seats_available=Event.seats_available + seats)
+        .execution_options(synchronize_session=False)
+    )
+    db.commit()
+    db.refresh(event)
+    return event
 
 
 def list_upcoming_events(db: Session) -> list[Event]:
