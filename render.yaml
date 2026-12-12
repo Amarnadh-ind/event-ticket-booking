@@ -5,6 +5,7 @@ services:
     name: stagedoor-api
     runtime: python
     plan: free
+    region: singapore # closest free region to India; create Neon in Singapore too
     rootDir: backend
     buildCommand: pip install -r requirements-deploy.txt
     startCommand: uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT
