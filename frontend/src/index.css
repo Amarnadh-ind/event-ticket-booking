@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Design tokens: one accent, quiet greys, hairlines instead of heavy shadows. */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: 'Fraunces', ui-serif, Georgia, serif;
+
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --color-ink: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-hairline: #d2d2d7;
+  --color-canvas: #f5f5f7;
+
+  --ease-smooth: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-white font-sans text-ink;
+  }
+}
