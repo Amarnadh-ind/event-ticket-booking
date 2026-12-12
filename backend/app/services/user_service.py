@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.errors import ConflictError, UnauthorizedError
 from app.models.user import User, UserRole
 from app.schemas.user import UserCreate
-from app.security import hash_password, verify_password
+from app.security import PasswordHasher
 
 
 class EmailAlreadyRegisteredError(ConflictError):
@@ -18,14 +18,14 @@ class InvalidCredentialsError(UnauthorizedError):
         super().__init__("Invalid email or password")
 
 
-def register_user(db: Session, data: UserCreate) -> User:
+def register_user(db: Session, hasher: PasswordHasher, data: UserCreate) -> User:
     if db.scalar(select(User.id).where(User.email == data.email)) is not None:
         raise EmailAlreadyRegisteredError()
 
     user = User(
         name=data.name,
         email=data.email,
-        password_hash=hash_password(data.password),
+        password_hash=hasher.hash(data.password),
         role=UserRole.USER,
     )
     db.add(user)
@@ -40,8 +40,8 @@ def register_user(db: Session, data: UserCreate) -> User:
     return user
 
 
-def authenticate_user(db: Session, email: str, password: str) -> User:
+def authenticate_user(db: Session, hasher: PasswordHasher, email: str, password: str) -> User:
     user = db.scalar(select(User).where(User.email == email))
-    if not verify_password(password, user.password_hash if user else None):
+    if not hasher.verify(password, user.password_hash if user else None):
         raise InvalidCredentialsError()
     return user

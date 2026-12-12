@@ -8,6 +8,7 @@ from app.config import Settings, get_settings
 from app.database import Base, build_engine, build_session_factory
 from app.errors import register_error_handlers
 from app.routers import auth, events
+from app.security import PasswordHasher
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -15,6 +16,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Event Ticket Booking API", version="0.1.0")
     app.state.settings = settings
+    app.state.password_hasher = PasswordHasher(rounds=settings.bcrypt_rounds)
 
     engine = build_engine(settings.database_url)
     Base.metadata.create_all(engine)

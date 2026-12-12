@@ -1,28 +1,10 @@
 """GET /api/events: upcoming events, soonest first."""
 
-from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from datetime import timedelta
 
-from app.models import Event, EventCategory
+from tests.factories import insert_event
 
 EVENTS_URL = "/api/events"
-
-
-def insert_event(app, code: str, starts_in: timedelta, seats: int = 100) -> None:
-    # Inserted directly because the API (correctly) refuses past-dated events.
-    with app.state.session_factory() as session:
-        session.add(
-            Event(
-                event_code=code,
-                name=f"Event {code}",
-                venue="Main Hall",
-                category=EventCategory.CONFERENCE,
-                date_time=datetime.now(timezone.utc) + starts_in,
-                price=Decimal("499.00"),
-                seats_available=seats,
-            )
-        )
-        session.commit()
 
 
 def codes(response) -> list[str]:
@@ -43,9 +25,9 @@ def test_list_is_empty_when_there_are_no_events(client, user_headers):
 
 
 def test_list_returns_upcoming_events_soonest_first(app, client, user_headers):
-    insert_event(app, "LATER", timedelta(days=20))
-    insert_event(app, "SOON", timedelta(days=2))
-    insert_event(app, "MIDDLE", timedelta(days=9))
+    insert_event(app, "LATER", starts_in=timedelta(days=20))
+    insert_event(app, "SOON", starts_in=timedelta(days=2))
+    insert_event(app, "MIDDLE", starts_in=timedelta(days=9))
 
     response = client.get(EVENTS_URL, headers=user_headers)
 
@@ -54,9 +36,9 @@ def test_list_returns_upcoming_events_soonest_first(app, client, user_headers):
 
 
 def test_list_excludes_events_that_have_already_started(app, client, user_headers):
-    insert_event(app, "PAST", timedelta(days=-1))
-    insert_event(app, "JUST-STARTED", timedelta(seconds=-1))
-    insert_event(app, "FUTURE", timedelta(days=1))
+    insert_event(app, "PAST", starts_in=timedelta(days=-1))
+    insert_event(app, "JUST-STARTED", starts_in=timedelta(seconds=-1))
+    insert_event(app, "FUTURE", starts_in=timedelta(days=1))
 
     response = client.get(EVENTS_URL, headers=user_headers)
 
@@ -64,7 +46,7 @@ def test_list_excludes_events_that_have_already_started(app, client, user_header
 
 
 def test_list_keeps_sold_out_events_so_the_ui_can_show_them(app, client, user_headers):
-    insert_event(app, "SOLD-OUT", timedelta(days=3), seats=0)
+    insert_event(app, "SOLD-OUT", starts_in=timedelta(days=3), seats=0)
 
     response = client.get(EVENTS_URL, headers=user_headers)
 
@@ -73,7 +55,7 @@ def test_list_keeps_sold_out_events_so_the_ui_can_show_them(app, client, user_he
 
 
 def test_list_items_have_the_public_event_shape(app, client, user_headers):
-    insert_event(app, "SHAPE", timedelta(days=5))
+    insert_event(app, "SHAPE", starts_in=timedelta(days=5))
 
     event = client.get(EVENTS_URL, headers=user_headers).json()[0]
 

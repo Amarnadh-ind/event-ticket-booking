@@ -7,22 +7,28 @@ from passlib.context import CryptContext
 
 from app.config import Settings
 
-_password_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+class PasswordHasher:
+    """bcrypt hashing with a configurable work factor.
 
-# Verified against when the email is unknown, so a failed login costs the same
-# bcrypt work either way and response timing doesn't reveal which emails exist.
-_DUMMY_HASH = _password_context.hash("timing-equaliser-not-a-real-password")
+    An instance lives on app.state and is injected where needed, so each app
+    (production or test) picks its own cost without touching global state.
+    """
 
+    def __init__(self, rounds: int = 12):
+        self._context = CryptContext(schemes=["bcrypt"], bcrypt__rounds=rounds)
+        # Verified against when the email is unknown, so a failed login costs
+        # the same bcrypt work either way and timing doesn't reveal which
+        # emails exist.
+        self._dummy_hash = self._context.hash("timing-equaliser-not-a-real-password")
 
-def hash_password(plain_password: str) -> str:
-    return _password_context.hash(plain_password)
+    def hash(self, plain_password: str) -> str:
+        return self._context.hash(plain_password)
 
-
-def verify_password(plain_password: str, password_hash: str | None) -> bool:
-    if password_hash is None:
-        _password_context.verify(plain_password, _DUMMY_HASH)
-        return False
-    return _password_context.verify(plain_password, password_hash)
+    def verify(self, plain_password: str, password_hash: str | None) -> bool:
+        if password_hash is None:
+            self._context.verify(plain_password, self._dummy_hash)
+            return False
+        return self._context.verify(plain_password, password_hash)
 
 
 def create_access_token(settings: Settings, *, subject: str, role: str) -> str:

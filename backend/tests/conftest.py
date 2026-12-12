@@ -13,6 +13,7 @@ def settings(tmp_path) -> Settings:
         _env_file=None,
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
         jwt_secret_key="test-secret-key-that-is-long-enough-for-hs256",
+        bcrypt_rounds=4,
         admin_email=None,
         admin_password=None,
     )
@@ -50,14 +51,13 @@ def auth_header(token: str) -> dict[str, str]:
 def admin_headers(app, client) -> dict[str, str]:
     # There is deliberately no API for creating admins, so insert one directly.
     from app.models import User, UserRole
-    from app.security import hash_password
 
     with app.state.session_factory() as session:
         session.add(
             User(
                 name="Admin",
                 email=ADMIN_EMAIL,
-                password_hash=hash_password(TEST_PASSWORD),
+                password_hash=app.state.password_hasher.hash(TEST_PASSWORD),
                 role=UserRole.ADMIN,
             )
         )

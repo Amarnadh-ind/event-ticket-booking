@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +15,11 @@ class Settings(BaseSettings):
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
+
+    # bcrypt work factor (2^rounds iterations). 12 is a sensible production
+    # default; tests drop it to the minimum because hashing strength is not
+    # what they verify.
+    bcrypt_rounds: int = Field(default=12, ge=4, le=16)
 
     admin_name: str = "Admin"
     admin_email: str | None = None
