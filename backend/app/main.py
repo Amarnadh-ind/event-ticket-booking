@@ -9,6 +9,7 @@ from app.database import Base, build_engine, build_session_factory
 from app.errors import register_error_handlers
 from app.routers import auth, bookings, events
 from app.security import PasswordHasher
+from app.seed import seed_admin
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -22,6 +23,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     Base.metadata.create_all(engine)
     app.state.engine = engine
     app.state.session_factory = build_session_factory(engine)
+    try:
+        seed_admin(app.state.session_factory, app.state.password_hasher, settings)
+    except Exception:
+        # Startup is aborting; don't leak the pooled database connections.
+        engine.dispose()
+        raise
 
     app.add_middleware(
         CORSMiddleware,
