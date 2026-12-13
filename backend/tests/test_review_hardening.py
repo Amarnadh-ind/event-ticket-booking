@@ -44,7 +44,7 @@ def test_registration_rejects_a_password_containing_a_nul_character(client):
     response = register(client, "nul@example.com", "abcdefg\x00h")
 
     assert response.status_code == 400
-    assert response.json() == {"error": "password: Password must not contain NUL characters"}
+    assert response.json() == {"error": "Password must not contain NUL characters"}
 
 
 @pytest.mark.parametrize("password", ["abcdefg\x00h", "x" * 5000])

@@ -26,7 +26,9 @@ class Booking(Base):
     tickets: Mapped[int] = mapped_column(Integer, nullable=False)
     # A snapshot, not a derived value: later price edits must not rewrite
     # what the customer actually paid.
-    total_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    # Wide enough for the largest price (10 digits) times the largest seat
+    # count (32-bit), so no booking the API accepts can overflow it.
+    total_price: Mapped[Decimal] = mapped_column(Numeric(20, 2), nullable=False)
     booked_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)
     status: Mapped[BookingStatus] = mapped_column(
         Enum(BookingStatus, native_enum=False, values_callable=lambda s: [m.value for m in s]),

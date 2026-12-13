@@ -80,7 +80,9 @@ def _validated_credentials(settings: Settings) -> UserCreate:
             f"{error['msg'].removeprefix('Value error, ')}"
             for error in exc.errors()
         )
-        raise ValueError(f"Invalid admin seed settings: {problems}") from exc
+        # from None: the pydantic error echoes the rejected value, which here
+        # is the admin password, into the startup traceback.
+        raise ValueError(f"Invalid admin seed settings: {problems}") from None
 
 
 if __name__ == "__main__":  # pragma: no cover - thin CLI wrapper

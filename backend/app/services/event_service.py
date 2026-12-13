@@ -1,4 +1,4 @@
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 from sqlalchemy import delete, exists, select, update
 from sqlalchemy.exc import IntegrityError
@@ -87,7 +87,11 @@ def delete_event(db: Session, event_id: int) -> None:
         raise EventHasConfirmedBookingsError()
 
     # Cancelled bookings hold no money and would only dangle, so they go too.
-    db.execute(delete(Booking).where(Booking.event_id == event.id))
+    # Only those: a booking confirmed after the check above must survive,
+    # and its foreign key then stops the event delete below.
+    db.execute(
+        delete(Booking).where(Booking.event_id == event.id, Booking.status == BookingStatus.CANCELLED)
+    )
     db.delete(event)
     try:
         db.commit()
@@ -132,8 +136,9 @@ def search_upcoming_events(db: Session, filters: EventSearchParams) -> list[Even
         statement = statement.where(Event.category == filters.category)
     if filters.start_date:
         statement = statement.where(Event.date_time >= _start_of_utc_day(filters.start_date))
-    if filters.end_date:
+    if filters.end_date and filters.end_date < date.max:
         # Half-open upper bound so every moment of endDate is included.
+        # (date.max has no next day, and nothing can be later anyway.)
         next_day = filters.end_date + timedelta(days=1)
         statement = statement.where(Event.date_time < _start_of_utc_day(next_day))
     if filters.min_price is not None:

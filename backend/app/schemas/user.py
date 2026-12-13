@@ -47,6 +47,9 @@ class UserCreate(BaseModel):
             raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
         if len(value.encode("utf-8")) > MAX_PASSWORD_BYTES:
             raise ValueError(f"Password must be at most {MAX_PASSWORD_BYTES} bytes")
+        if "\x00" in value:
+            # bcrypt can't hash a NUL byte; refuse it here rather than fail later.
+            raise ValueError("Password must not contain NUL characters")
         return value
 
 

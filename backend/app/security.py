@@ -6,6 +6,7 @@ from jose import jwt
 from passlib.context import CryptContext
 
 from app.config import Settings
+from app.schemas.user import MAX_PASSWORD_BYTES
 
 class PasswordHasher:
     """bcrypt hashing with a configurable work factor.
@@ -25,10 +26,21 @@ class PasswordHasher:
         return self._context.hash(plain_password)
 
     def verify(self, plain_password: str, password_hash: str | None) -> bool:
-        if password_hash is None:
-            self._context.verify(plain_password, self._dummy_hash)
+        if password_hash is None or not is_usable_password(plain_password):
+            # No account, or a password no account can have: spend the same
+            # bcrypt work anyway, on input bcrypt is guaranteed to accept.
+            self._context.verify("timing-equaliser-not-a-real-password", self._dummy_hash)
             return False
         return self._context.verify(plain_password, password_hash)
+
+
+def is_usable_password(plain_password: str) -> bool:
+    """Whether bcrypt can hash this password without truncating or rejecting it.
+
+    bcrypt silently ignores everything after 72 bytes, so a longer login
+    password would match a registered 72-byte one; passlib raises on NUL.
+    """
+    return "\x00" not in plain_password and len(plain_password.encode("utf-8")) <= MAX_PASSWORD_BYTES
 
 
 def create_access_token(settings: Settings, *, subject: str, role: str) -> str:
