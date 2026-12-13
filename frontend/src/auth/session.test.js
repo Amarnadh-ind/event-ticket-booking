@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { clearSession, loadSession, saveSession } from './session'
 
@@ -32,5 +32,33 @@ describe('session storage', () => {
     localStorage.setItem('stagedoor.session', JSON.stringify({ user: SESSION.user }))
 
     expect(loadSession()).toBeNull()
+  })
+
+  describe('when the browser refuses storage (private mode, quota, blocked)', () => {
+    afterEach(() => vi.restoreAllMocks())
+
+    it('still lets sign-in complete when saving fails', () => {
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new DOMException('full', 'QuotaExceededError')
+      })
+
+      expect(() => saveSession(SESSION)).not.toThrow()
+    })
+
+    it('still lets sign-out complete when clearing fails', () => {
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError')
+      })
+
+      expect(() => clearSession()).not.toThrow()
+    })
+
+    it('starts signed out when reading is blocked', () => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError')
+      })
+
+      expect(loadSession()).toBeNull()
+    })
   })
 })
