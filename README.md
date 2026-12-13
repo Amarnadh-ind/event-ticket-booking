@@ -17,7 +17,7 @@ cancel them. Admins create, edit, delete and restock events.
 1. [What it does](#what-it-does)
 2. [Local setup](#local-setup)
 3. [Running the tests](#running-the-tests)
-4. [Test coverage report](#test-coverage-report)
+4. [Test results](#test-results)
 5. [Proving it can't oversell](#proving-it-cant-oversell)
 6. [Deployment](#deployment)
 7. [API reference](#api-reference)
@@ -167,27 +167,45 @@ TEST_DATABASE_URL=postgresql://user:pass@localhost:5432/tickets_test pytest
 
 ---
 
-## Test coverage report
+## Test results
 
-The full output is in **[docs/test-report.md](docs/test-report.md)**.
+Both suites were run from a fresh clone on 2026-12-13. The complete, unedited
+output, listing every test by name with the coverage tables, is in
+**[docs/test-report.txt](docs/test-report.txt)**.
 
-**Backend: 166 passed, 97% line + branch coverage**
+**Backend** (`cd backend && pytest -v --cov`): **166 passed, 0 failed, 97% line + branch coverage**
 
-| Area | Coverage |
-|---|---|
-| Routers, models, schemas, security, seeder | 97–100% |
-| `booking_service.py` | 99% |
-| `event_service.py` | 95% (uncovered: two IntegrityError race fallbacks) |
-| **Total** | **97%** |
+```text
+app/services/booking_service.py      56      1     18      0    99%   43
+app/services/event_service.py        97      6     28      0    95%   42-46, 94-98
+app/services/user_service.py         30      3      4      0    91%   34-38
+-----------------------------------------------------------------------------
+TOTAL                               701     18    106      7    97%
 
-**Frontend: 69 passed**
+4 empty files skipped.
+============================= 166 passed in 16.12s =============================
+```
 
-| Area | Lines |
+**Frontend** (`cd frontend && npx vitest run --coverage`): **69 passed, 0 failed, 78% line coverage**
+
+```text
+ Test Files  11 passed (11)
+      Tests  69 passed (69)
+   Duration  5.01s (environment 46%, tests 25%, setup 13%, import 11%, worker 3%, transform 1%)
+
+All files          |   77.92 |    73.91 |    73.5 |   78.11 |
+```
+
+| Frontend area | Lines |
 |---|---|
 | `src/lib`: API client, booking rules, search, event-form mapping, formatting | 100% |
 | `src/components`: EventCard, BookingDialog, dialogs, UI kit | 87% |
 | `src/pages`: dashboard, My Bookings, admin | 67% |
-| **Total** | **78%** |
+
+The uncovered backend lines are mostly IntegrityError fallbacks for races that
+the conditional UPDATEs already prevent. The report also contains a React
+`act(...)` warning from one BookingDialog test. It is a warning about state
+updates in the test, not a failure.
 
 The frontend tests target behaviour: how errors map, when Book is disabled,
 the limits of the quantity picker, and when Cancel shows. They don't snapshot
@@ -340,7 +358,7 @@ frontend/
     pages/             Events, My Bookings, Admin, Auth
     test/              setup and the renderWithApp helper
 docs/
-  test-report.md       full test and coverage output
+  test-report.txt      full test and coverage output
   screenshots/         application screenshots
 prompts/               AI chat history (see prompts/README.md)
 ```
