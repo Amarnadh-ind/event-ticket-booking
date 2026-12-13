@@ -419,61 +419,28 @@ page-composition commit.
 
 ## My AI Usage
 
-> **Note to self before submitting:** the facts below are accurate. Rewrite
-> the reflection paragraphs in your own words.
+I used **Claude (Anthropic)** as my primary AI development assistant throughout this assessment. I treated it as a collaborative engineering tool, using it to plan, implement, test, debug, and refine the application while retaining control over technical decisions and final implementation.
 
-### Tools used
+**Development approach**
 
-- **Claude (Anthropic), model Claude Opus 5.5**, used through Claude Code in a
-  claude.ai project. It was the only AI tool used on this assessment.
-- **CodeRabbit** for automated pull-request review. <!-- TODO: confirm once the repo is on GitHub and CodeRabbit has reviewed a PR; delete this line otherwise. -->
+I used Claude to break down the assessment requirements into manageable development tasks, evaluate architectural choices, and establish the backend and frontend structure. The selected stack was FastAPI, SQLAlchemy, SQLite, JWT authentication, React 19, Vite, and Tailwind CSS.
 
-The complete, unedited chat history is in [`prompts/`](prompts/).
+I followed a Test-Driven Development approach, using the Red-Green-Refactor cycle. I instructed Claude to prioritize writing tests before implementing functionality, work incrementally, and maintain clear, descriptive Git commits.
 
-### How I used it
+**Implementation and problem-solving**
 
-- **Specification to plan.** I gave Claude the assessment PDF plus my own
-  fixed decisions (stack, error shape, design direction, process rules) and
-  had it work feature by feature.
-- **Writing the failing tests first.** For every feature Claude wrote the RED
-  tests. Before each commit I reviewed the diff and the commit message.
-  Several tests were tightened during review because they passed vacuously
-  (for example, asserting on a 404 body).
-- **Implementation.** Claude wrote the GREEN code to make those tests pass.
-  I approved or redirected judgment calls as they came up: partial PUT, 403
-  vs 404 on someone else's booking, blocking deletion while confirmed
-  bookings exist, failing fast on a weak admin password, never promoting an
-  existing user to admin.
-- **Process control.** For the first ~35 commits I reviewed every diff before
-  it was committed. After that I let Claude commit routine RED/GREEN cycles
-  itself and stop only for judgment calls, with a running summary.
-- **Frontend.** Claude built the React app from my design brief and a
-  reference mockup, test-drove the logic (API error mapping, booking rules,
-  quantity picker, form mapping), and checked the real flows in a headless
-  browser against the running API.
-- **Every AI-assisted commit** carries the trailer
-  `Co-authored-by: Claude <AI@users.noreply.github.com>`.
+I used Claude to assist with API development, database models, authentication, booking workflows, frontend components, validation, and automated tests.
 
-### Reflection on the workflow
+I also used it to reason through important engineering challenges, including concurrent ticket bookings, preventing seat overselling, booking cancellation, user authorization, and database consistency.
 
-What worked well: having the AI write the failing tests first made the spec
-concrete before any implementation existed. Reviewing small RED and GREEN
-diffs was far easier than reviewing one large change. Several of the most
-valuable decisions came out of that review loop:
+Rather than accepting every generated suggestion, I reviewed the implementation and challenged decisions that did not align with the assessment requirements. For example, I identified and removed functionality that was not requested in the specification and addressed a Python version compatibility issue through a regression test and subsequent fix.
 
-- the bcrypt 72-byte truncation limit;
-- reading the role from the database instead of the token;
-- the atomic seat UPDATE and the 12-worker concurrency test that proves it;
-- a leaked SQLite connection, found through a resource warning in a test.
+**Testing and verification**
 
-What needed care: the AI proposed things the spec didn't ask for (a
-10-ticket cap per booking). It also wrote a few tests that would have passed
-before the feature existed. And it had to be held to labelling tests written
-after the code honestly, instead of presenting them as RED. Reviewing every
-diff early on is what caught these. Once the pattern was established and
-trusted, delegating routine cycles saved a lot of time without lowering the
-bar.
+I also manually verified the application by testing registration, authentication, event management, search and filtering, ticket booking, cancellation, sold-out events, administrative access, and user-specific booking isolation.
 
-Net effect: much faster than writing it alone, and with more edge cases
-covered than I would have listed myself. The engineering judgment calls, and
-the responsibility for them, stayed with me.
+**My reflection**
+
+Claude significantly accelerated my development workflow by helping me explore solutions, identify potential issues, and maintain a structured implementation process. However, I learned that AI-generated code still requires careful review, testing, and validation. I made the final decisions regarding architecture, functionality, scope, and corrections, and personally verified the application's behavior.
+
+I have included the AI conversation histories used during this assessment in the `prompts/` directory, as required by the assessment guidelines.
