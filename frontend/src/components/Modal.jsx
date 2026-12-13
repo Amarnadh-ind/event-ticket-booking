@@ -18,7 +18,7 @@ export default function Modal({ title, onClose, children, as = 'div', ...sheetPr
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/30 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/30 p-4 backdrop-blur-sm sm:items-start"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -28,7 +28,9 @@ export default function Modal({ title, onClose, children, as = 'div', ...sheetPr
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-lg rounded-3xl bg-white p-7 shadow-[0_24px_64px_rgba(0,0,0,0.16)]"
+        // my-auto centres a sheet that fits, and top-aligns one taller than
+        // the window so its top stays reachable by scrolling.
+        className="w-full max-w-lg rounded-3xl bg-white p-7 shadow-[0_24px_64px_rgba(0,0,0,0.16)] sm:my-auto"
         initial={{ y: 24, opacity: 0, scale: 0.98 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 16, opacity: 0 }}

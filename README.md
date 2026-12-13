@@ -144,11 +144,11 @@ How the seeder behaves:
 ## Running the tests
 
 ```bash
-# Backend: 166 tests, about 15 s
-cd backend && pytest --cov
+# Backend: 175 tests, about 15 s
+(cd backend && pytest --cov)
 
-# Frontend: 69 tests, about 4 s
-cd frontend && npm test            # or: npm run coverage
+# Frontend: 72 tests, about 5 s
+(cd frontend && npm test)          # or: npm run coverage
 ```
 
 Every backend test gets its own temporary **file-based** SQLite database, so
