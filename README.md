@@ -349,32 +349,47 @@ prompts/               AI chat history (see prompts/README.md)
 
 ## Screenshots
 
-<!-- SCREENSHOTS: capture these at 1280×800 in Chrome unless noted, save them
-     under docs/screenshots/ with exactly these names, then delete this comment. -->
+Captured from the running app (local build).
 
-| # | File | What to capture |
-|---|---|---|
-| 1 | `01-login.png` | The **Sign in** page, empty form. |
-| 2 | `02-dashboard.png` | **Events dashboard** as a normal user, with at least one *Sold out* card visible. |
-| 3 | `03-filters.png` | Dashboard with the **Filters** panel open, a category chip selected and a price range filled in, showing the filtered results. |
-| 4 | `04-booking-dialog.png` | The **booking dialog** with 2+ tickets selected and the total showing. |
-| 5 | `05-booking-validation.png` | The booking dialog after typing more tickets than are available, showing the red "Only N seats left" message and Confirm disabled. |
-| 6 | `06-my-bookings.png` | **My Bookings** with one *Confirmed* booking (Cancel visible) and one *Cancelled* booking. |
-| 7 | `07-admin-list.png` | **Manage events** signed in as admin. |
-| 8 | `08-admin-form-duplicate.png` | **New event** form showing the "Event code '…' already exists" error under the code field. |
-| 9 | `09-admin-delete-blocked.png` | Admin list after trying to delete an event that has a confirmed booking, with the 409 banner visible. |
-| 10 | `10-mobile.png` | Dashboard at **390 px wide** (DevTools device toolbar), ideally with the menu open. |
+![Register](docs/screenshots/01-register.png)
 
-![Sign in](docs/screenshots/01-login.png)
-![Events dashboard](docs/screenshots/02-dashboard.png)
-![Search and filters](docs/screenshots/03-filters.png)
-![Booking dialog](docs/screenshots/04-booking-dialog.png)
-![Booking validation](docs/screenshots/05-booking-validation.png)
-![My bookings](docs/screenshots/06-my-bookings.png)
-![Admin event list](docs/screenshots/07-admin-list.png)
-![Duplicate event code](docs/screenshots/08-admin-form-duplicate.png)
-![Delete blocked by bookings](docs/screenshots/09-admin-delete-blocked.png)
-![Mobile](docs/screenshots/10-mobile.png)
+**Register.** New users sign up with a name, an email and a password of at least 8 characters.
+
+![Login](docs/screenshots/02-login.png)
+
+**Sign in.** Returning users sign in. The JWT is kept for the session.
+
+![Events dashboard](docs/screenshots/03-dashboard.png)
+
+**Events dashboard.** Upcoming events as cards with the date, category, price and live seat count. Sold-out events can't be booked.
+
+![Search and filter](docs/screenshots/04-search-filter.png)
+
+**Search and filter.** Typing "Ham" narrows the list straight away. Category chips and the Filters panel (venue, dates and price range) combine with the search.
+
+![Booking dialog](docs/screenshots/05-booking-dialog.png)
+
+**Booking dialog.** Asking for 22 tickets when only 21 are left shows "Only 21 seats left" and disables Confirm. The server enforces the same rule.
+
+![Sold-out event](docs/screenshots/06-sold-out.png)
+
+**Sold-out state.** Indie Summer Fest has no seats left, so its card shows *Sold out* and the Book button is disabled.
+
+![My bookings](docs/screenshots/07-my-bookings.png)
+
+**My bookings.** Each booking shows its status, ticket count, the price frozen at booking time and when it was booked.
+
+![Cancel confirmation](docs/screenshots/08-cancel-confirmation.png)
+
+**Cancel confirmation.** Cancelling asks first (*Keep* or *Yes, cancel booking*). Only the owner can cancel, and only before the event starts.
+
+![Admin: manage events](docs/screenshots/09-admin-manage-events.png)
+
+**Admin: manage events.** Admins see every event with its unique code and can add seats, edit or delete. Delete is refused while confirmed bookings exist.
+
+![Admin: new event form](docs/screenshots/10-admin-new-event.png)
+
+**Admin: new event.** The create form checks the event code, a future date, the price and the seat count, and shows server errors such as a duplicate code inline.
 
 ---
 
