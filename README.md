@@ -161,6 +161,7 @@ against a Postgres 16 service. To do the same locally, point the suite at an
 empty throwaway database (each test drops its tables afterwards):
 
 ```bash
+cd backend
 pip install -r requirements-deploy.txt
 TEST_DATABASE_URL=postgresql://user:pass@localhost:5432/tickets_test pytest
 ```
@@ -256,14 +257,19 @@ labelled as a regression test, not a RED step, because that is what they are.
 
 ## Deployment
 
-<!-- TODO(Sai): replace with the real URLs once deployed. -->
-Live demo: **frontend** https://YOUR-APP.vercel.app, **API docs**
-https://YOUR-API.onrender.com/docs
+**Live demo** (free tiers: Render + Vercel + Neon):
+
+- **App:** https://stagedoor-two.vercel.app
+- **API:** https://stagedoor-api-bc5w.onrender.com (interactive docs at [`/docs`](https://stagedoor-api-bc5w.onrender.com/docs))
+
+Register a customer account to try it out. The live admin's credentials are
+kept out of this public repo: they exist only as environment variables on
+Render, together with the JWT secret and the database URL.
 
 | Part | Host (free tier) | Config in this repo |
 |---|---|---|
-| API | Render web service | [`render.yaml`](render.yaml), [`backend/requirements-deploy.txt`](backend/requirements-deploy.txt) |
-| Database | Neon serverless Postgres | `DATABASE_URL` set in Render |
+| API | Render web service, Singapore | [`render.yaml`](render.yaml), [`backend/requirements-deploy.txt`](backend/requirements-deploy.txt) |
+| Database | Neon serverless Postgres, Singapore | `DATABASE_URL` set in Render |
 | Frontend | Vercel (root directory `frontend`) | [`frontend/vercel.json`](frontend/vercel.json), `VITE_API_URL` set in Vercel |
 
 Only the deployment uses Postgres. Local setup and grading stay on SQLite with
