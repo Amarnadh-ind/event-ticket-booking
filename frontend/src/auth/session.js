@@ -11,10 +11,21 @@ export function loadSession() {
   }
 }
 
+// Persisting is best-effort: if the browser refuses storage (private mode,
+// quota, blocked), the in-memory session still changes, it just won't
+// survive a reload.
 export function saveSession(session) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+  } catch {
+    /* keep the in-memory session */
+  }
 }
 
 export function clearSession() {
-  localStorage.removeItem(STORAGE_KEY)
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    /* the in-memory session is cleared regardless */
+  }
 }
