@@ -16,7 +16,9 @@ def build_engine(database_url: str) -> Engine:
     # FastAPI may serve a request on a different thread than the one that
     # opened the connection; SQLite rejects that unless told otherwise.
     connect_args = {"check_same_thread": False} if is_sqlite else {}
-    engine = create_engine(database_url, connect_args=connect_args)
+    # A server database (the deployed Neon Postgres) can drop idle connections
+    # while it scales to zero, so check each pooled connection before use.
+    engine = create_engine(database_url, connect_args=connect_args, pool_pre_ping=not is_sqlite)
 
     if is_sqlite:
         # SQLite ships with foreign keys disabled; turn them on per connection.

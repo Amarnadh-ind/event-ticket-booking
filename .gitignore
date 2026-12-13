@@ -12,6 +12,7 @@ venv/
 .coverage
 .coverage.*
 htmlcov/
+coverage/
 coverage.xml
 
 # Local SQLite databases
