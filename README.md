@@ -8,7 +8,7 @@ cancel them. Admins create, edit, delete and restock events.
 |---|---|
 | **Backend** | Python 3.10+, FastAPI, SQLAlchemy 2, SQLite (file-based), JWT (python-jose), bcrypt (passlib) |
 | **Frontend** | React 19, Vite, Tailwind CSS v4, React Router, Axios, Framer Motion |
-| **Tests** | pytest + coverage (166 tests, 97%), Vitest + React Testing Library (69 tests) |
+| **Tests** | pytest + coverage (175 tests, 97%), Vitest + React Testing Library (72 tests) |
 
 ---
 
@@ -173,27 +173,27 @@ Both suites were run from a fresh clone on 2026-12-13. The complete, unedited
 output, listing every test by name with the coverage tables, is in
 **[docs/test-report.txt](docs/test-report.txt)**.
 
-**Backend** (`cd backend && pytest -v --cov`): **166 passed, 0 failed, 97% line + branch coverage**
+**Backend** (`cd backend && pytest -v --cov`): **175 passed, 0 failed, 97% line + branch coverage**
 
 ```text
 app/services/booking_service.py      56      1     18      0    99%   43
-app/services/event_service.py        97      6     28      0    95%   42-46, 94-98
+app/services/event_service.py        97      3     28      0    98%   42-46
 app/services/user_service.py         30      3      4      0    91%   34-38
 -----------------------------------------------------------------------------
-TOTAL                               701     18    106      7    97%
+TOTAL                               706     15    108      7    97%
 
 4 empty files skipped.
-============================= 166 passed in 16.12s =============================
+============================= 175 passed in 18.36s =============================
 ```
 
-**Frontend** (`cd frontend && npx vitest run --coverage`): **69 passed, 0 failed, 78% line coverage**
+**Frontend** (`cd frontend && npx vitest run --coverage`): **72 passed, 0 failed, 78% line coverage**
 
 ```text
  Test Files  11 passed (11)
-      Tests  69 passed (69)
-   Duration  5.01s (environment 46%, tests 25%, setup 13%, import 11%, worker 3%, transform 1%)
+      Tests  72 passed (72)
+   Duration  5.39s (environment 45%, tests 24%, setup 12%, import 12%, transform 5%, worker 3%)
 
-All files          |   77.92 |    73.91 |    73.5 |   78.11 |
+All files          |   78.02 |    73.91 |    73.5 |   78.22 |
 ```
 
 | Frontend area | Lines |
